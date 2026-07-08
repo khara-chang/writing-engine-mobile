@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>かけら捕捉</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="かけら">
+<meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
+<style>
+  :root {
+    --bg: #faf8f5; --panel: #ffffff; --ink: #2a2622; --sub: #8a8178;
+    --line: #e7e1d8; --accent: #b5734a; --accent-soft: #f0e3d8;
+    --green: #6f9a6a; --rose: #b06a78;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.05);
+    --r: 16px;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  /* ダーク配色：自動（システムがダーク）または手動でダーク指定のとき。
+     手動でライト指定(data-theme="light")のときはシステムがダークでも無効化。 */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1b1916; --panel: #242019; --ink: #ece6dd; --sub: #9b9285;
+      --line: #38322a; --accent: #d59266; --accent-soft: #3a2e24;
+      --green: #7faf79; --rose: #c07f8c;
+      --shadow: 0 1px 3px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1b1916; --panel: #242019; --ink: #ece6dd; --sub: #9b9285;
+    --line: #38322a; --accent: #d59266; --accent-soft: #3a2e24;
+    --green: #7faf79; --rose: #c07f8c;
+    --shadow: 0 1px 3px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; overscroll-behavior: none; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; min-height: 100dvh;
+  }
+  /* ===== ヘッダ ===== */
+  header {
+    position: sticky; top: 0; z-index: 20; background: var(--bg);
+    padding: calc(var(--safe-t) + 12px) 18px 10px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo { font-weight: 700; font-size: 17px; letter-spacing: .02em; }
+  .logo small { color: var(--sub); font-weight: 400; font-size: 11px; margin-left: 6px; }
+  .grow { flex: 1; }
+  .count-badge { font-size: 12px; color: var(--accent); font-weight: 700; background: var(--accent-soft); padding: 4px 11px; border-radius: 99px; }
+  .theme-btn {
+    border: 1px solid var(--line); background: var(--panel); color: var(--sub);
+    font-size: 15px; line-height: 1; cursor: pointer; border-radius: 99px;
+    padding: 6px 11px; display: flex; align-items: center; gap: 5px;
+  }
+  .theme-btn:active { transform: scale(.96); }
+  .theme-btn .tl { font-size: 11px; }
+
+  main { flex: 1; padding: 16px 16px 8px; }
+
+  /* ===== 捕捉フォーム ===== */
+  .capture { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px; }
+  textarea {
+    width: 100%; border: none; background: transparent; color: var(--ink);
+    font-family: inherit; font-size: 18px; line-height: 1.55; resize: none;
+    min-height: 96px; padding: 4px 2px;
+  }
+  textarea:focus { outline: none; }
+  textarea::placeholder { color: var(--sub); opacity: .7; }
+  .capture .barrow { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .cc { font-size: 12px; color: var(--sub); }
+  .save-btn {
+    flex: 1; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
+    border: none; border-radius: 13px; padding: 15px; background: var(--accent); color: #fff;
+    transition: transform .08s, opacity .15s;
+  }
+  .save-btn:disabled { opacity: .4; }
+  .save-btn:active { transform: scale(.98); }
+
+  /* ===== リスト ===== */
+  .listhead { display: flex; align-items: baseline; gap: 8px; margin: 22px 4px 10px; }
+  .listhead h2 { font-size: 14px; margin: 0; letter-spacing: .04em; }
+  .listhead .n { font-size: 12px; color: var(--sub); }
+  .item {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 13px;
+    padding: 12px 14px; margin-bottom: 9px; box-shadow: var(--shadow);
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .item .txt { flex: 1; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+  .item .meta { margin-top: 6px; font-size: 11px; color: var(--sub); display: flex; gap: 8px; align-items: center; }
+  .dot { width: 6px; height: 6px; border-radius: 99px; background: var(--accent); flex: none; }
+  .dot.sent { background: var(--sub); opacity: .5; }
+  .sentlabel { color: var(--green); }
+  .del { background: none; border: none; color: var(--sub); font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 4px; flex: none; }
+  .del:active { color: var(--rose); }
+
+  .empty { text-align: center; color: var(--sub); padding: 44px 16px; font-size: 14px; }
+  .empty .big { font-size: 34px; opacity: .45; margin-bottom: 10px; }
+
+  /* ===== 下部の送信バー ===== */
+  footer {
+    position: sticky; bottom: 0; z-index: 20; background: var(--bg);
+    border-top: 1px solid var(--line);
+    padding: 10px 16px calc(var(--safe-b) + 10px);
+  }
+  .send-btn {
+    width: 100%; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--accent); border-radius: 13px; padding: 14px; background: var(--panel); color: var(--accent);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .08s;
+  }
+  .send-btn:active { transform: scale(.99); }
+  .send-btn:disabled { opacity: .4; border-color: var(--line); color: var(--sub); }
+  .send-btn .pend { background: var(--accent); color: #fff; font-size: 12px; border-radius: 99px; padding: 1px 8px; }
+
+  /* ===== モーダル（送信ガイド）===== */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: flex-end; z-index: 100; }
+  .sheet-bg.show { display: flex; }
+  .sheet {
+    background: var(--panel); width: 100%; border-radius: 20px 20px 0 0;
+    padding: 20px 20px calc(var(--safe-b) + 20px); box-shadow: var(--shadow);
+    animation: up .28s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes up { from { transform: translateY(100%);} to { transform: none; } }
+  .sheet h3 { margin: 4px 0 6px; font-size: 17px; }
+  .sheet p { font-size: 13px; color: var(--sub); margin: 0 0 14px; }
+  .sheet ol { font-size: 14px; margin: 0 0 16px; padding-left: 20px; }
+  .sheet ol li { margin-bottom: 6px; }
+  .sheet code { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 12px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .sheet .btn { width: 100%; font-family: inherit; font-size: 16px; font-weight: 700; border: none; border-radius: 13px; padding: 14px; cursor: pointer; }
+  .sheet .btn.primary { background: var(--accent); color: #fff; margin-bottom: 8px; }
+  .sheet .btn.ghost { background: none; color: var(--sub); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(var(--safe-b) + 90px); transform: translateX(-50%) translateY(10px);
+    background: var(--ink); color: var(--bg); padding: 11px 20px; border-radius: 99px; font-size: 14px;
+    z-index: 200; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">かけら<small>執筆継続エンジン</small></div>
+    <div class="grow"></div>
+    <button class="theme-btn" id="themeBtn" aria-label="テーマ切替"><span id="themeIcon">🌗</span><span class="tl" id="themeLabel">自動</span></button>
+    <div class="count-badge" id="todayBadge">今日 0</div>
+  </header>
+
+  <main>
+    <div class="capture">
+      <textarea id="ta" placeholder="思いついたアイデア・単語・フレーズを…" autocomplete="off" autocapitalize="sentences"></textarea>
+      <div class="barrow">
+        <span class="cc" id="cc">0字</span>
+        <button class="save-btn" id="saveBtn" disabled>かけらを残す</button>
+      </div>
+    </div>
+
+    <div class="listhead">
+      <h2>ためたかけら</h2>
+      <span class="n" id="listN"></span>
+    </div>
+    <div id="list"></div>
+  </main>
+
+  <footer>
+    <button class="send-btn" id="sendBtn" disabled>
+      <span>📤 Obsidianへ送る</span>
+      <span class="pend" id="pendN" style="display:none">0</span>
+    </button>
+  </footer>
+
+  <div class="sheet-bg" id="sheetBg">
+    <div class="sheet">
+      <h3>Obsidianへ送る</h3>
+      <p>未送信のかけらをコピーしました。母艦（執筆継続エンジン）へ流し込みます。</p>
+      <ol>
+        <li>Obsidianアプリで <code>執筆エンジン/inbox.md</code> を開く</li>
+        <li>末尾にペースト（長押し→ペースト）</li>
+        <li>次回デスクトップ版の起動時に「かけら」へ自動取込</li>
+      </ol>
+      <button class="btn primary" id="copyAgainBtn">もう一度コピー</button>
+      <button class="btn primary" id="shareBtn" style="display:none">共有で送る…</button>
+      <button class="btn ghost" id="markSentBtn">送信済みにする</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const KEY = "writing-engine-mobile-v1";
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {items:[]}; } catch(e){ return {items:[]}; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+let S = load();
+if(!Array.isArray(S.items)) S.items = [];
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const todayStr = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const nowTime = () => { const d=new Date(); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+
+const $ = id => document.getElementById(id);
+const ta = $("ta"), saveBtn = $("saveBtn"), cc = $("cc");
+
+/* ===== テーマ（自動 / ライト / ダーク）===== */
+const THEME_KEY = "writing-engine-mobile-theme";
+const THEMES = [
+  { v: "auto",  icon: "🌗", label: "自動" },
+  { v: "light", icon: "☀️", label: "ライト" },
+  { v: "dark",  icon: "🌙", label: "ダーク" },
+];
+function applyTheme(v){
+  const root = document.documentElement;
+  if(v === "auto") root.removeAttribute("data-theme");
+  else root.setAttribute("data-theme", v);
+  const t = THEMES.find(x => x.v === v) || THEMES[0];
+  $("themeIcon").textContent = t.icon;
+  $("themeLabel").textContent = t.label;
+}
+function initTheme(){
+  applyTheme(localStorage.getItem(THEME_KEY) || "auto");
+}
+$("themeBtn").addEventListener("click", () => {
+  const cur = localStorage.getItem(THEME_KEY) || "auto";
+  const next = THEMES[(THEMES.findIndex(x => x.v === cur) + 1) % THEMES.length].v;
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+});
+
+/* ===== 捕捉 ===== */
+function refreshInput(){
+  const v = ta.value.trim();
+  cc.textContent = `${ta.value.length}字`;
+  saveBtn.disabled = v.length === 0;
+}
+ta.addEventListener("input", refreshInput);
+
+function addFragment(){
+  const text = ta.value.trim();
+  if(!text) return;
+  S.items.unshift({ id: uid(), text, created: todayStr(), time: nowTime(), sent: false });
+  save();
+  ta.value = ""; refreshInput(); render();
+  ta.focus();
+  toast("残しました ✦");
+}
+saveBtn.addEventListener("click", addFragment);
+// ⌘/Ctrl + Enter でも保存（外付けキーボード用）
+ta.addEventListener("keydown", e => { if((e.metaKey||e.ctrlKey) && e.key==="Enter"){ e.preventDefault(); addFragment(); }});
+
+function delItem(id){
+  S.items = S.items.filter(x => x.id !== id);
+  save(); render();
+}
+
+/* ===== 描画 ===== */
+function render(){
+  const items = S.items;
+  const today = items.filter(x => x.created === todayStr());
+  const pending = items.filter(x => !x.sent);
+
+  $("todayBadge").textContent = `今日 ${today.length}`;
+  $("listN").textContent = items.length ? `全${items.length}件・未送信${pending.length}件` : "";
+
+  const sendBtn = $("sendBtn"), pendN = $("pendN");
+  sendBtn.disabled = pending.length === 0;
+  pendN.style.display = pending.length ? "inline-block" : "none";
+  pendN.textContent = pending.length;
+
+  const list = $("list");
+  if(!items.length){
+    list.innerHTML = `<div class="empty"><div class="big">✦</div>まだかけらがありません。<br>思いついたら、上の欄にひとこと。</div>`;
+    return;
+  }
+  list.innerHTML = items.map(it => `
+    <div class="item">
+      <span class="dot ${it.sent?"sent":""}"></span>
+      <div style="flex:1">
+        <div class="txt">${esc(it.text)}</div>
+        <div class="meta">
+          <span>${it.created} ${it.time||""}</span>
+          ${it.sent ? '<span class="sentlabel">✓ 送信済み</span>' : ''}
+        </div>
+      </div>
+      <button class="del" aria-label="削除" onclick="delItem('${it.id}')">×</button>
+    </div>`).join("");
+}
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ===== Obsidianへ送る ===== */
+// inbox.md 形式（1かけら＝1行、先頭「- 」）。母艦のparseInboxがこの形式を取り込む。
+function pendingText(){
+  return S.items.filter(x => !x.sent)
+    .slice().reverse() // 古い順に並べて追記
+    .map(x => "- " + x.text.replace(/\s*\n+\s*/g, " ／ "))
+    .join("\n");
+}
+async function copyPending(){
+  const text = pendingText();
+  if(!text){ toast("未送信のかけらはありません"); return false; }
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("コピーしました 📋");
+    return true;
+  }catch(e){
+    // クリップボード権限が無い場合はテキスト選択にフォールバック
+    const t = document.createElement("textarea"); t.value = text;
+    document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); toast("コピーしました 📋"); } catch(_) { toast("コピーできませんでした"); }
+    t.remove();
+    return true;
+  }
+}
+function markAllSent(){
+  S.items.forEach(x => x.sent = true);
+  save(); render();
+  closeSheet();
+  toast("送信済みにしました ✓");
+}
+
+$("sendBtn").addEventListener("click", async () => {
+  const ok = await copyPending();
+  if(ok){
+    // 共有シートが使えるなら選択肢として出す
+    $("shareBtn").style.display = navigator.share ? "block" : "none";
+    $("sheetBg").classList.add("show");
+  }
+});
+$("copyAgainBtn").addEventListener("click", copyPending);
+$("shareBtn").addEventListener("click", async () => {
+  const text = pendingText();
+  if(!text) return;
+  try { await navigator.share({ text }); } catch(e){ /* キャンセルは無視 */ }
+});
+$("markSentBtn").addEventListener("click", markAllSent);
+function closeSheet(){ $("sheetBg").classList.remove("show"); }
+$("sheetBg").addEventListener("click", e => { if(e.target === $("sheetBg")) closeSheet(); });
+
+/* ===== トースト ===== */
+let toastTimer;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+/* ===== 起動 ===== */
+initTheme();
+refreshInput();
+render();
+// ホーム画面起動（standalone）時は自動でキーボードを出さない（誤爆防止）。タップで入力開始。
+</script>
+</body>
+</html>
