@@ -16,7 +16,7 @@
   :root {
     --bg: #faf8f5; --panel: #ffffff; --ink: #2a2622; --sub: #8a8178;
     --line: #e7e1d8; --accent: #b5734a; --accent-soft: #f0e3d8;
-    --green: #6f9a6a; --rose: #b06a78;
+    --green: #6f9a6a; --rose: #b06a78; --gold: #c2a04a;
     --shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.05);
     --r: 16px;
     --safe-t: env(safe-area-inset-top, 0px);
@@ -28,14 +28,14 @@
     :root:not([data-theme="light"]) {
       --bg: #1b1916; --panel: #242019; --ink: #ece6dd; --sub: #9b9285;
       --line: #38322a; --accent: #d59266; --accent-soft: #3a2e24;
-      --green: #7faf79; --rose: #c07f8c;
+      --green: #7faf79; --rose: #c07f8c; --gold: #d4b45c;
       --shadow: 0 1px 3px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
     }
   }
   :root[data-theme="dark"] {
     --bg: #1b1916; --panel: #242019; --ink: #ece6dd; --sub: #9b9285;
     --line: #38322a; --accent: #d59266; --accent-soft: #3a2e24;
-    --green: #7faf79; --rose: #c07f8c;
+    --green: #7faf79; --rose: #c07f8c; --gold: #d4b45c;
     --shadow: 0 1px 3px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -49,33 +49,55 @@
   /* ===== ヘッダ ===== */
   header {
     position: sticky; top: 0; z-index: 20; background: var(--bg);
-    padding: calc(var(--safe-t) + 12px) 18px 10px; border-bottom: 1px solid var(--line);
-    display: flex; align-items: center; gap: 10px;
+    padding: calc(var(--safe-t) + 12px) 16px 10px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 8px;
   }
   .logo { font-weight: 700; font-size: 17px; letter-spacing: .02em; }
-  .logo small { color: var(--sub); font-weight: 400; font-size: 11px; margin-left: 6px; }
+  .logo small { color: var(--sub); font-weight: 400; font-size: 11px; margin-left: 5px; }
   .grow { flex: 1; }
-  .count-badge { font-size: 12px; color: var(--accent); font-weight: 700; background: var(--accent-soft); padding: 4px 11px; border-radius: 99px; }
+  .streak { font-size: 13px; color: var(--gold); font-weight: 700; background: var(--panel); border: 1px solid var(--line); padding: 5px 11px; border-radius: 99px; white-space: nowrap; }
+  .streak.today { color: var(--accent); border-color: var(--accent); }
   .theme-btn {
     border: 1px solid var(--line); background: var(--panel); color: var(--sub);
     font-size: 15px; line-height: 1; cursor: pointer; border-radius: 99px;
-    padding: 6px 11px; display: flex; align-items: center; gap: 5px;
+    padding: 7px 10px; display: flex; align-items: center;
   }
   .theme-btn:active { transform: scale(.96); }
-  .theme-btn .tl { font-size: 11px; }
 
-  main { flex: 1; padding: 16px 16px 8px; }
+  main { flex: 1; padding: 14px 16px 8px; }
+
+  /* ===== 今日のひと筆（デイリードリル）===== */
+  .drill { background: linear-gradient(150deg, var(--accent-soft), var(--panel)); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 15px; margin-bottom: 14px; }
+  .drill .dhead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .drill .dlabel { font-size: 11px; color: var(--accent); font-weight: 800; letter-spacing: .1em; }
+  .drill .dcat { font-size: 12px; color: var(--sub); font-weight: 700; }
+  .drill .shuffle { margin-left: auto; font-size: 12px; color: var(--sub); background: none; border: none; cursor: pointer; padding: 2px 4px; font-family: inherit; }
+  .drill .prompt { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 12px; }
+  .drill textarea { min-height: 72px; font-size: 16px; }
+  .drill .drow { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .drill-done { display: flex; align-items: center; gap: 10px; }
+  .drill-done .chk { width: 26px; height: 26px; border-radius: 99px; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; flex: none; }
+  .drill-done .dtxt { font-size: 14px; font-weight: 600; }
+  .drill-done .again { margin-left: auto; font-size: 12px; color: var(--accent); background: none; border: none; cursor: pointer; font-family: inherit; }
 
   /* ===== 捕捉フォーム ===== */
   .capture { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px; }
+  .caption { font-size: 11px; color: var(--sub); font-weight: 700; letter-spacing: .08em; margin-bottom: 8px; }
   textarea {
     width: 100%; border: none; background: transparent; color: var(--ink);
     font-family: inherit; font-size: 18px; line-height: 1.55; resize: none;
-    min-height: 96px; padding: 4px 2px;
+    min-height: 80px; padding: 2px;
   }
   textarea:focus { outline: none; }
   textarea::placeholder { color: var(--sub); opacity: .7; }
-  .capture .barrow { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .types { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+  .tchip {
+    font-size: 12px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--sub); cursor: pointer; user-select: none; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .tchip.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .barrow { display: flex; align-items: center; gap: 10px; }
   .cc { font-size: 12px; color: var(--sub); }
   .save-btn {
     flex: 1; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
@@ -89,20 +111,25 @@
   .listhead { display: flex; align-items: baseline; gap: 8px; margin: 22px 4px 10px; }
   .listhead h2 { font-size: 14px; margin: 0; letter-spacing: .04em; }
   .listhead .n { font-size: 12px; color: var(--sub); }
+  .filters { display: flex; gap: 6px; overflow-x: auto; padding: 0 2px 4px; margin-bottom: 8px; -webkit-overflow-scrolling: touch; }
+  .fchip { font-size: 12px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--sub); cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .fchip.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
   .item {
     background: var(--panel); border: 1px solid var(--line); border-radius: 13px;
     padding: 12px 14px; margin-bottom: 9px; box-shadow: var(--shadow);
     display: flex; gap: 10px; align-items: flex-start;
   }
   .item .txt { flex: 1; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
-  .item .meta { margin-top: 6px; font-size: 11px; color: var(--sub); display: flex; gap: 8px; align-items: center; }
-  .dot { width: 6px; height: 6px; border-radius: 99px; background: var(--accent); flex: none; }
+  .item .meta { margin-top: 6px; font-size: 11px; color: var(--sub); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tpill { font-size: 10px; padding: 1px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .tpill.drill { background: rgba(194,160,74,.18); color: var(--gold); }
+  .dot { width: 6px; height: 6px; border-radius: 99px; background: var(--accent); flex: none; margin-top: 6px; }
   .dot.sent { background: var(--sub); opacity: .5; }
   .sentlabel { color: var(--green); }
   .del { background: none; border: none; color: var(--sub); font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 4px; flex: none; }
   .del:active { color: var(--rose); }
 
-  .empty { text-align: center; color: var(--sub); padding: 44px 16px; font-size: 14px; }
+  .empty { text-align: center; color: var(--sub); padding: 40px 16px; font-size: 14px; }
   .empty .big { font-size: 34px; opacity: .45; margin-bottom: 10px; }
 
   /* ===== 下部の送信バー ===== */
@@ -121,13 +148,13 @@
   .send-btn:disabled { opacity: .4; border-color: var(--line); color: var(--sub); }
   .send-btn .pend { background: var(--accent); color: #fff; font-size: 12px; border-radius: 99px; padding: 1px 8px; }
 
-  /* ===== モーダル（送信ガイド）===== */
+  /* ===== ボトムシート ===== */
   .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: flex-end; z-index: 100; }
   .sheet-bg.show { display: flex; }
   .sheet {
     background: var(--panel); width: 100%; border-radius: 20px 20px 0 0;
     padding: 20px 20px calc(var(--safe-b) + 20px); box-shadow: var(--shadow);
-    animation: up .28s cubic-bezier(.2,.8,.2,1);
+    animation: up .28s cubic-bezier(.2,.8,.2,1); max-height: 84vh; overflow: auto;
   }
   @keyframes up { from { transform: translateY(100%);} to { transform: none; } }
   .sheet h3 { margin: 4px 0 6px; font-size: 17px; }
@@ -138,6 +165,12 @@
   .sheet .btn { width: 100%; font-family: inherit; font-size: 16px; font-weight: 700; border: none; border-radius: 13px; padding: 14px; cursor: pointer; }
   .sheet .btn.primary { background: var(--accent); color: #fff; margin-bottom: 8px; }
   .sheet .btn.ghost { background: none; color: var(--sub); }
+  .guide-h { font-size: 13px; font-weight: 700; margin: 2px 0 10px; }
+  .guide-list { list-style: none; padding: 0; margin: 0 0 8px; }
+  .guide-list li { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .guide-list li .ge { font-size: 16px; flex: none; }
+  .guide-list li b { color: var(--ink); }
+  .guide-list li span { color: var(--sub); }
 
   .toast {
     position: fixed; left: 50%; bottom: calc(var(--safe-b) + 90px); transform: translateX(-50%) translateY(10px);
@@ -151,13 +184,19 @@
   <header>
     <div class="logo">かけら<small>執筆継続エンジン</small></div>
     <div class="grow"></div>
-    <button class="theme-btn" id="themeBtn" aria-label="テーマ切替"><span id="themeIcon">🌗</span><span class="tl" id="themeLabel">自動</span></button>
-    <div class="count-badge" id="todayBadge">今日 0</div>
+    <button class="streak" id="streakBtn" aria-label="続けかた">🔥 <span id="streakN">0</span></button>
+    <button class="theme-btn" id="themeBtn" aria-label="テーマ切替"><span id="themeIcon">🌗</span></button>
   </header>
 
   <main>
+    <!-- 今日のひと筆 -->
+    <div class="drill" id="drillCard"></div>
+
+    <!-- ひらめき捕捉 -->
     <div class="capture">
+      <div class="caption">ひらめきを残す</div>
       <textarea id="ta" placeholder="思いついたアイデア・単語・フレーズを…" autocomplete="off" autocapitalize="sentences"></textarea>
+      <div class="types" id="types"></div>
       <div class="barrow">
         <span class="cc" id="cc">0字</span>
         <button class="save-btn" id="saveBtn" disabled>かけらを残す</button>
@@ -168,6 +207,7 @@
       <h2>ためたかけら</h2>
       <span class="n" id="listN"></span>
     </div>
+    <div class="filters" id="filters"></div>
     <div id="list"></div>
   </main>
 
@@ -178,6 +218,7 @@
     </button>
   </footer>
 
+  <!-- 送信ガイド -->
   <div class="sheet-bg" id="sheetBg">
     <div class="sheet">
       <h3>Obsidianへ送る</h3>
@@ -193,170 +234,252 @@
     </div>
   </div>
 
+  <!-- 続けかた / 種類ガイド -->
+  <div class="sheet-bg" id="guideBg">
+    <div class="sheet">
+      <h3>続けかた</h3>
+      <p>1日1つでも書けたら🔥が伸びます。「今日のひと筆」で基礎を鍛え、思いついた素材は種類を付けて溜める——それが一番の近道です。</p>
+      <div class="guide-h">7つの種類（何を溜めるか）</div>
+      <ul class="guide-list" id="guideTypes"></ul>
+      <p style="margin-top:14px">コツ：既にある習慣（朝のコーヒー・通勤電車）に「ひと筆」を紐づけると続きます。</p>
+      <button class="btn ghost" id="guideCloseBtn">閉じる</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
 <script>
 "use strict";
 const KEY = "writing-engine-mobile-v1";
 
-function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {items:[]}; } catch(e){ return {items:[]}; } }
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
 let S = load();
 if(!Array.isArray(S.items)) S.items = [];
+if(typeof S.lastType !== "string") S.lastType = "自由";
+if(!S.drillOverride) S.drillOverride = null; // {date, day, idx}
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-const todayStr = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const todayStr = () => iso(new Date());
 const nowTime = () => { const d=new Date(); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
-
 const $ = id => document.getElementById(id);
-const ta = $("ta"), saveBtn = $("saveBtn"), cc = $("cc");
+
+/* ===== 種類（素材の分類）===== */
+const TYPES = [
+  { v:"観察", e:"👁", d:"今日見た具体物を五感で。描写の解像度が上がる。" },
+  { v:"言葉", e:"🔤", d:"気になった語・自分の言い回し。語彙とリズムの在庫。" },
+  { v:"会話", e:"💬", d:"実際/想像の台詞。人物を説明せず立てる力。" },
+  { v:"比喩", e:"🎭", d:"目の前を「◯◯のようだ」で新鮮に。独自の視点。" },
+  { v:"問い", e:"❓", d:"「もし〜だったら」＋潜む葛藤。物語の発生装置。" },
+  { v:"感情", e:"🌡", d:"凡庸語を禁じ手に、今の気持ちを正確に。" },
+  { v:"掌編", e:"📖", d:"3文で始まりと終わりのある場面。完結させる筋力。" },
+  { v:"自由", e:"✦", d:"分類しないひらめき。とにかく残す。" },
+];
+const typeMeta = v => TYPES.find(t => t.v === v) || TYPES[TYPES.length-1];
+
+/* ===== 今日のひと筆（デイリードリル）=====
+   曜日でお題カテゴリを固定し、日替わりで文面をローテ。「別のお題」で当日だけ差し替え。 */
+const DRILLS = {
+  0: { cat:"掌編", prompts:[ "3文で、始まりと終わりのある超短い場面を書く。", "今日の出来事を、他人の物語のように3文で書く。", "「その朝、〜」で始まる3文の場面を。" ] },
+  1: { cat:"観察", prompts:[ "今日見た具体的なモノを1つ、五感のうち3つで描写する。", "目の前のものを、初めて見た人になったつもりで書く。", "普段は気に留めない「音」を1つ、言葉にする。" ] },
+  2: { cat:"言葉", prompts:[ "今日気になった言葉／自分だけの言い回しを、短い例文とともに。", "同じ意味の平凡な言葉を、3通りの新鮮な言い方に。", "口に出すと気持ちいい言葉を1つ、なぜ好きかを一言。" ] },
+  3: { cat:"会話", prompts:[ "実際に耳にした、または想像の台詞を2〜3往復で。", "一言も説明せず、台詞だけで2人の関係を匂わせる。", "「本音と逆のことを言う」台詞を1つ。" ] },
+  4: { cat:"比喩", prompts:[ "目の前のものを「◯◯のようだ」で、誰も使わない比喩に。", "今日の気分を、風景でなく「動き」でたとえる。", "抽象的な概念（時間・不安など）を手触りのあるモノに。" ] },
+  5: { cat:"問い", prompts:[ "「もし〜だったら」を1つ。そこに潜む葛藤を一言添えて。", "今日見た普通の光景に「裏の事情」を1つ想像する。", "当たり前の前提を1つ疑ってみる（もし◯◯が無かったら）。" ] },
+  6: { cat:"感情", prompts:[ "今の気持ちを「嬉しい/悲しい/楽しい」を禁じ手にして描く。", "身体のどこにその感情があるか、場所と感覚で書く。", "相反する2つの気持ちが同居した瞬間を書く。" ] },
+};
+function dayOfYear(d){ return Math.floor((d - new Date(d.getFullYear(),0,0)) / 864e5); }
+function todaysDrill(){
+  const d = new Date(), day = d.getDay(), set = DRILLS[day];
+  let idx = dayOfYear(d) % set.prompts.length;
+  if(S.drillOverride && S.drillOverride.date === todayStr()){
+    return { cat: DRILLS[S.drillOverride.day].cat, prompt: DRILLS[S.drillOverride.day].prompts[S.drillOverride.idx], day: S.drillOverride.day, idx: S.drillOverride.idx };
+  }
+  return { cat: set.cat, prompt: set.prompts[idx], day, idx };
+}
+function drillDoneToday(){ return S.items.some(x => x.kind === "drill" && x.created === todayStr()); }
+
+function renderDrill(){
+  const card = $("drillCard");
+  if(drillDoneToday()){
+    card.innerHTML = `
+      <div class="drill-done">
+        <div class="chk">✓</div>
+        <div class="dtxt">今日のひと筆、書けました。<br><span style="color:var(--sub);font-weight:400">また明日。素材はいつでも下から。</span></div>
+        <button class="again" id="drillAgainBtn">もう一筆</button>
+      </div>`;
+    $("drillAgainBtn").addEventListener("click", () => { card.dataset.force = "1"; renderDrillForm(); });
+    return;
+  }
+  renderDrillForm();
+}
+function renderDrillForm(){
+  const card = $("drillCard");
+  const dr = todaysDrill();
+  const m = typeMeta(dr.cat);
+  card.innerHTML = `
+    <div class="dhead">
+      <span class="dlabel">今日のひと筆</span>
+      <span class="dcat">${m.e} ${dr.cat}</span>
+      <button class="shuffle" id="shuffleBtn">↻ 別のお題</button>
+    </div>
+    <div class="prompt">${esc(dr.prompt)}</div>
+    <textarea id="drillTa" placeholder="ここに〜2分でひと筆…" autocomplete="off" autocapitalize="sentences"></textarea>
+    <div class="drow">
+      <span class="cc" id="drillCc">0字</span>
+      <button class="save-btn" id="drillSaveBtn" disabled>書けた</button>
+    </div>`;
+  const dta = $("drillTa"), dsave = $("drillSaveBtn"), dcc = $("drillCc");
+  dta.addEventListener("input", () => { dcc.textContent = `${dta.value.length}字`; dsave.disabled = dta.value.trim().length === 0; });
+  dsave.addEventListener("click", () => {
+    const text = dta.value.trim(); if(!text) return;
+    S.items.unshift({ id: uid(), text, type: dr.cat, kind: "drill", created: todayStr(), time: nowTime(), sent: false });
+    delete card.dataset.force; save(); render(); toast("ひと筆、書けました 🔥");
+  });
+  $("shuffleBtn").addEventListener("click", () => {
+    const day = Math.floor(Math.random()*7);
+    const idx = Math.floor(Math.random()*DRILLS[day].prompts.length);
+    S.drillOverride = { date: todayStr(), day, idx }; save(); renderDrillForm();
+  });
+}
 
 /* ===== テーマ（自動 / ライト / ダーク）===== */
 const THEME_KEY = "writing-engine-mobile-theme";
-const THEMES = [
-  { v: "auto",  icon: "🌗", label: "自動" },
-  { v: "light", icon: "☀️", label: "ライト" },
-  { v: "dark",  icon: "🌙", label: "ダーク" },
-];
+const THEMES = [ {v:"auto",icon:"🌗"}, {v:"light",icon:"☀️"}, {v:"dark",icon:"🌙"} ];
 function applyTheme(v){
   const root = document.documentElement;
-  if(v === "auto") root.removeAttribute("data-theme");
-  else root.setAttribute("data-theme", v);
-  const t = THEMES.find(x => x.v === v) || THEMES[0];
-  $("themeIcon").textContent = t.icon;
-  $("themeLabel").textContent = t.label;
-}
-function initTheme(){
-  applyTheme(localStorage.getItem(THEME_KEY) || "auto");
+  if(v === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", v);
+  $("themeIcon").textContent = (THEMES.find(x=>x.v===v)||THEMES[0]).icon;
 }
 $("themeBtn").addEventListener("click", () => {
   const cur = localStorage.getItem(THEME_KEY) || "auto";
-  const next = THEMES[(THEMES.findIndex(x => x.v === cur) + 1) % THEMES.length].v;
-  localStorage.setItem(THEME_KEY, next);
-  applyTheme(next);
+  const next = THEMES[(THEMES.findIndex(x=>x.v===cur)+1) % THEMES.length].v;
+  localStorage.setItem(THEME_KEY, next); applyTheme(next);
 });
 
-/* ===== 捕捉 ===== */
-function refreshInput(){
-  const v = ta.value.trim();
-  cc.textContent = `${ta.value.length}字`;
-  saveBtn.disabled = v.length === 0;
-}
-ta.addEventListener("input", refreshInput);
+/* ===== ひらめき捕捉 ===== */
+const ta = $("ta"), saveBtn = $("saveBtn"), cc = $("cc");
+let curType = S.lastType;
 
+function renderTypeChips(){
+  $("types").innerHTML = TYPES.map(t =>
+    `<button class="tchip ${t.v===curType?"on":""}" data-t="${t.v}">${t.e} ${t.v}</button>`).join("");
+  $("types").querySelectorAll(".tchip").forEach(b =>
+    b.addEventListener("click", () => { curType = b.dataset.t; S.lastType = curType; save(); renderTypeChips(); }));
+}
+function refreshInput(){ cc.textContent = `${ta.value.length}字`; saveBtn.disabled = ta.value.trim().length === 0; }
+ta.addEventListener("input", refreshInput);
 function addFragment(){
-  const text = ta.value.trim();
-  if(!text) return;
-  S.items.unshift({ id: uid(), text, created: todayStr(), time: nowTime(), sent: false });
-  save();
-  ta.value = ""; refreshInput(); render();
-  ta.focus();
-  toast("残しました ✦");
+  const text = ta.value.trim(); if(!text) return;
+  S.items.unshift({ id: uid(), text, type: curType, kind: "capture", created: todayStr(), time: nowTime(), sent: false });
+  save(); ta.value = ""; refreshInput(); render(); ta.focus(); toast("残しました ✦");
 }
 saveBtn.addEventListener("click", addFragment);
-// ⌘/Ctrl + Enter でも保存（外付けキーボード用）
 ta.addEventListener("keydown", e => { if((e.metaKey||e.ctrlKey) && e.key==="Enter"){ e.preventDefault(); addFragment(); }});
+function delItem(id){ S.items = S.items.filter(x => x.id !== id); save(); render(); }
 
-function delItem(id){
-  S.items = S.items.filter(x => x.id !== id);
-  save(); render();
+/* ===== 連続記録 ===== */
+function streak(){
+  const days = new Set(S.items.map(x => x.created));
+  let n = 0; const d = new Date();
+  if(!days.has(iso(d))) d.setDate(d.getDate()-1); // 今日未記入なら昨日から数える
+  while(days.has(iso(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+
+/* ===== 一覧フィルタ ===== */
+let filter = "all";
+function renderFilters(){
+  const used = new Set(S.items.map(x => x.type||"自由"));
+  const opts = [ {v:"all",label:"すべて"} ].concat(TYPES.filter(t=>used.has(t.v)).map(t=>({v:t.v,label:`${t.e} ${t.v}`})));
+  $("filters").innerHTML = opts.map(o => `<button class="fchip ${o.v===filter?"on":""}" data-f="${o.v}">${o.label}</button>`).join("");
+  $("filters").querySelectorAll(".fchip").forEach(b => b.addEventListener("click", () => { filter = b.dataset.f; render(); }));
+  $("filters").style.display = S.items.length ? "flex" : "none";
 }
 
 /* ===== 描画 ===== */
 function render(){
+  renderDrill();
+  renderTypeChips();
   const items = S.items;
-  const today = items.filter(x => x.created === todayStr());
   const pending = items.filter(x => !x.sent);
+  const st = streak();
+  $("streakN").textContent = st;
+  $("streakBtn").classList.toggle("today", items.some(x => x.created === todayStr()));
+  $("listN").textContent = items.length ? `全${items.length}・未送信${pending.length}` : "";
 
-  $("todayBadge").textContent = `今日 ${today.length}`;
-  $("listN").textContent = items.length ? `全${items.length}件・未送信${pending.length}件` : "";
+  $("sendBtn").disabled = pending.length === 0;
+  $("pendN").style.display = pending.length ? "inline-block" : "none";
+  $("pendN").textContent = pending.length;
 
-  const sendBtn = $("sendBtn"), pendN = $("pendN");
-  sendBtn.disabled = pending.length === 0;
-  pendN.style.display = pending.length ? "inline-block" : "none";
-  pendN.textContent = pending.length;
-
+  renderFilters();
+  const shown = filter === "all" ? items : items.filter(x => (x.type||"自由") === filter);
   const list = $("list");
   if(!items.length){
-    list.innerHTML = `<div class="empty"><div class="big">✦</div>まだかけらがありません。<br>思いついたら、上の欄にひとこと。</div>`;
+    list.innerHTML = `<div class="empty"><div class="big">✦</div>まだかけらがありません。<br>「今日のひと筆」か、ひらめきをひとこと。</div>`;
     return;
   }
-  list.innerHTML = items.map(it => `
+  if(!shown.length){ list.innerHTML = `<div class="empty">この種類はまだありません。</div>`; return; }
+  list.innerHTML = shown.map(it => {
+    const m = typeMeta(it.type||"自由");
+    return `
     <div class="item">
       <span class="dot ${it.sent?"sent":""}"></span>
       <div style="flex:1">
         <div class="txt">${esc(it.text)}</div>
         <div class="meta">
+          <span class="tpill ${it.kind==="drill"?"drill":""}">${m.e} ${it.type||"自由"}${it.kind==="drill"?"・ひと筆":""}</span>
           <span>${it.created} ${it.time||""}</span>
           ${it.sent ? '<span class="sentlabel">✓ 送信済み</span>' : ''}
         </div>
       </div>
       <button class="del" aria-label="削除" onclick="delItem('${it.id}')">×</button>
-    </div>`).join("");
+    </div>`; }).join("");
 }
 function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
 /* ===== Obsidianへ送る ===== */
-// inbox.md 形式（1かけら＝1行、先頭「- 」）。母艦のparseInboxがこの形式を取り込む。
+// 1かけら＝1行「- [種類] 本文」。母艦のparseInboxが接頭辞[...]を除去して本文だけ取込。
 function pendingText(){
-  return S.items.filter(x => !x.sent)
-    .slice().reverse() // 古い順に並べて追記
-    .map(x => "- " + x.text.replace(/\s*\n+\s*/g, " ／ "))
+  return S.items.filter(x => !x.sent).slice().reverse()
+    .map(x => `- [${x.type||"自由"}] ` + x.text.replace(/\s*\n+\s*/g, " ／ "))
     .join("\n");
 }
 async function copyPending(){
   const text = pendingText();
   if(!text){ toast("未送信のかけらはありません"); return false; }
-  try{
-    await navigator.clipboard.writeText(text);
-    toast("コピーしました 📋");
-    return true;
-  }catch(e){
-    // クリップボード権限が無い場合はテキスト選択にフォールバック
-    const t = document.createElement("textarea"); t.value = text;
-    document.body.appendChild(t); t.select();
+  try{ await navigator.clipboard.writeText(text); toast("コピーしました 📋"); return true; }
+  catch(e){
+    const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
     try { document.execCommand("copy"); toast("コピーしました 📋"); } catch(_) { toast("コピーできませんでした"); }
-    t.remove();
-    return true;
+    t.remove(); return true;
   }
 }
-function markAllSent(){
-  S.items.forEach(x => x.sent = true);
-  save(); render();
-  closeSheet();
-  toast("送信済みにしました ✓");
-}
-
+function markAllSent(){ S.items.forEach(x => x.sent = true); save(); render(); closeSheet(); toast("送信済みにしました ✓"); }
 $("sendBtn").addEventListener("click", async () => {
-  const ok = await copyPending();
-  if(ok){
-    // 共有シートが使えるなら選択肢として出す
-    $("shareBtn").style.display = navigator.share ? "block" : "none";
-    $("sheetBg").classList.add("show");
-  }
+  if(await copyPending()){ $("shareBtn").style.display = navigator.share ? "block" : "none"; $("sheetBg").classList.add("show"); }
 });
 $("copyAgainBtn").addEventListener("click", copyPending);
-$("shareBtn").addEventListener("click", async () => {
-  const text = pendingText();
-  if(!text) return;
-  try { await navigator.share({ text }); } catch(e){ /* キャンセルは無視 */ }
-});
+$("shareBtn").addEventListener("click", async () => { const text = pendingText(); if(!text) return; try { await navigator.share({ text }); } catch(e){} });
 $("markSentBtn").addEventListener("click", markAllSent);
 function closeSheet(){ $("sheetBg").classList.remove("show"); }
 $("sheetBg").addEventListener("click", e => { if(e.target === $("sheetBg")) closeSheet(); });
 
+/* ===== 続けかたガイド ===== */
+$("guideTypes").innerHTML = TYPES.map(t => `<li><span class="ge">${t.e}</span><span><b>${t.v}</b> — ${t.d}</span></li>`).join("");
+$("streakBtn").addEventListener("click", () => $("guideBg").classList.add("show"));
+$("guideCloseBtn").addEventListener("click", () => $("guideBg").classList.remove("show"));
+$("guideBg").addEventListener("click", e => { if(e.target === $("guideBg")) $("guideBg").classList.remove("show"); });
+
 /* ===== トースト ===== */
 let toastTimer;
-function toast(msg){
-  const t = $("toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 1800);
-}
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 1800); }
 
 /* ===== 起動 ===== */
-initTheme();
+applyTheme(localStorage.getItem(THEME_KEY) || "auto");
 refreshInput();
 render();
-// ホーム画面起動（standalone）時は自動でキーボードを出さない（誤爆防止）。タップで入力開始。
 </script>
 </body>
 </html>
