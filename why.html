@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>なぜ続けるのか — かけら</title>
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="なぜ続けるのか">
+<meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
+<style>
+  :root {
+    --bg: #faf8f5; --panel: #ffffff; --ink: #2a2622; --sub: #8a8178;
+    --line: #e7e1d8; --accent: #b5734a; --accent-soft: #f0e3d8; --gold: #c2a04a;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.05);
+    --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1916; --panel: #242019; --ink: #ece6dd; --sub: #9b9285;
+      --line: #38322a; --accent: #d59266; --accent-soft: #3a2e24; --gold: #d4b45c;
+      --shadow: 0 1px 3px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.85; -webkit-font-smoothing: antialiased;
+    padding: calc(var(--safe-t) + 8px) 0 calc(var(--safe-b) + 40px);
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 0 20px; }
+  .back { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); text-decoration: none; font-size: 14px; padding: 10px 0; }
+  .hero { padding: 14px 0 8px; }
+  .kicker { font-size: 12px; font-weight: 800; letter-spacing: .14em; color: var(--accent); }
+  h1 { font-size: 27px; line-height: 1.4; margin: 8px 0 10px; letter-spacing: .01em; }
+  .lead { font-size: 16px; color: var(--sub); margin: 0; }
+  .north { background: linear-gradient(150deg, var(--accent-soft), var(--panel)); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px; margin: 22px 0; box-shadow: var(--shadow); }
+  .north .q { font-size: 18px; font-weight: 700; line-height: 1.6; margin: 0; }
+  .north .a { font-size: 14px; color: var(--sub); margin: 8px 0 0; }
+  h2 { font-size: 19px; margin: 34px 0 6px; letter-spacing: .01em; }
+  h2 .no { color: var(--accent); font-size: 15px; font-weight: 800; margin-right: 8px; letter-spacing: .06em; }
+  section > p { font-size: 15.5px; margin: 10px 0; }
+  .powers { list-style: none; padding: 0; margin: 14px 0; }
+  .powers li { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .powers .e { font-size: 22px; flex: none; width: 30px; text-align: center; }
+  .powers b { display: block; font-size: 15px; }
+  .powers span { font-size: 13.5px; color: var(--sub); }
+  .ev { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; margin: 12px 0; box-shadow: var(--shadow); }
+  .ev h3 { margin: 0 0 4px; font-size: 15.5px; }
+  .ev p { margin: 0; font-size: 14px; color: var(--sub); line-height: 1.75; }
+  .ev .src { font-size: 12px; color: var(--accent); margin-top: 7px; font-weight: 600; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 14px 0; }
+  .steps li { counter-increment: s; position: relative; padding: 10px 0 10px 42px; font-size: 15px; border-bottom: 1px solid var(--line); }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 10px; width: 28px; height: 28px; border-radius: 99px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .creed { text-align: center; font-size: 20px; font-weight: 800; color: var(--accent); margin: 34px 0 6px; line-height: 1.6; }
+  .creed small { display: block; font-size: 13px; color: var(--sub); font-weight: 400; margin-top: 8px; }
+  .note { font-size: 12.5px; color: var(--sub); background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; margin: 26px 0 0; line-height: 1.7; }
+  .cta { display: block; text-align: center; text-decoration: none; background: var(--accent); color: #fff; font-weight: 700; font-size: 16px; padding: 15px; border-radius: 13px; margin: 26px 0 0; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="./">← かけらに戻る</a>
+
+    <div class="hero">
+      <div class="kicker">かけら — 執筆継続エンジン</div>
+      <h1>なぜ、毎日ひと筆を<br>書き留めるのか</h1>
+      <p class="lead">才能ではなく、続けかたで決まる。出先の隙間時間に積み上げる小さな習慣が、いつか作品になる。その理由をここにまとめました。</p>
+    </div>
+
+    <div class="north">
+      <p class="q">目的（見失わないための北極星）</p>
+      <p class="a">思いついた瞬間の断片を逃さず捕まえ、毎日の小さな練習で「書く力」を鍛え、溜まった素材を母艦（執筆継続エンジン）で作品へ育てる。ゴールは“完璧な1日”ではなく、<b>途切れない毎日</b>。</p>
+    </div>
+
+    <section>
+      <h2><span class="no">01</span>この習慣で身につく力</h2>
+      <p>「かけら」で溜める7つの種類は、それぞれプロの小説家が使う別々の筋肉を鍛えます。</p>
+      <ul class="powers">
+        <li><span class="e">👁</span><div><b>観察 → 描写の解像度</b><span>具体的な五感の細部。プロと素人を最も分ける力。</span></div></li>
+        <li><span class="e">🔤</span><div><b>言葉 → 語彙とリズムの在庫</b><span>使える言い回しの蓄えが、文章の質感をつくる。</span></div></li>
+        <li><span class="e">💬</span><div><b>会話 → 人物を立てる力</b><span>説明せず、台詞と仕草で人を生きさせる。</span></div></li>
+        <li><span class="e">🎭</span><div><b>比喩 → 独自の視点・文体</b><span>世界の見え方が、あなただけの文体になる。</span></div></li>
+        <li><span class="e">❓</span><div><b>問い → 物語を生む力</b><span>「もし〜だったら」が、プロットの発生装置になる。</span></div></li>
+        <li><span class="e">🌡</span><div><b>感情 → 気持ちを言語化する精度</b><span>凡庸な言葉を捨て、感情を正確に射抜く。</span></div></li>
+        <li><span class="e">📖</span><div><b>掌編 → 完結させる筋力</b><span>始めて終わらせる経験の数が、最後は一番効く。</span></div></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="no">02</span>なぜ「毎日・少しずつ」が効くのか</h2>
+      <p>根性論ではありません。学習科学と習慣研究が、この設計を裏づけています。</p>
+
+      <div class="ev">
+        <h3>🔁 習慣は「回数」より「途切れさせないこと」</h3>
+        <p>ある行動が自動化するまでの期間は、平均でおよそ<b>66日</b>（個人差が大きく18〜254日）という研究があります。1日サボっても習慣化は壊れにくい一方、大事なのは長く続けること。だから“質より継続”。</p>
+        <p class="src">Lally et al., 2010（European Journal of Social Psychology）</p>
+      </div>
+
+      <div class="ev">
+        <h3>🎯 伸びを決めるのは「意図的な練習」</h3>
+        <p>上達を分けるのは才能より、<b>少し難しい課題に焦点を当てた練習</b>の質と量だとされます。「今日のひと筆」は、まさにこの意図的練習を毎日1回、無理なく回す仕掛けです。</p>
+        <p class="src">Ericsson &amp; Pool『超一流になるのは才能か努力か？（Peak）』2016</p>
+      </div>
+
+      <div class="ev">
+        <h3>🗓 まとめてより「小分け」のほうが定着する</h3>
+        <p>同じ量を学ぶなら、一度に詰め込むより日を分けたほうが記憶に残る——分散学習（spacing effect）は最も再現性の高い知見の一つ。隙間時間の毎日が理にかなっています。</p>
+        <p class="src">Cepeda et al., 2006（Psychological Bulletin, メタ分析）</p>
+      </div>
+
+      <div class="ev">
+        <h3>🔗 「既存の習慣に紐づける」と実行率が上がる</h3>
+        <p>「もし〈朝コーヒーを淹れたら〉、〈ひと筆を書く〉」のように、<b>いつ・どこで・何をするか</b>を前もって決めておく（実行意図）と、行動の実行率が大きく上がることが分かっています。通知リマインドやhabit stackingの根拠です。</p>
+        <p class="src">Gollwitzer, 1999／Gollwitzer &amp; Sheeran, 2006（メタ分析）</p>
+      </div>
+
+      <div class="ev">
+        <h3>🔥 連続記録が背中を押す</h3>
+        <p>続けた日数を可視化して「切らしたくない」気持ちを使う方法は、<b>“チェーンを切らすな”</b>として知られます。🔥の連続日数とふり返りは、この一貫性の力を借りる仕組みです。</p>
+        <p class="src">行動の一貫性を利用した継続手法</p>
+      </div>
+
+      <div class="ev">
+        <h3>🧠 思いつきを「外部脳」に溜めると創作の燃料になる</h3>
+        <p>断片を頭の外に書き出して蓄えると、あとで組み合わせてアイデアが生まれやすくなる——ツェッテルカステンや“セカンドブレイン”が示す蓄積の効用。溜めた「かけら」が、母艦で種・作品に育ちます。</p>
+        <p class="src">Ahrens『How to Take Smart Notes』2017 ほか</p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="no">03</span>作家たちの実践</h2>
+      <p>研究とは別に、書き手たちが口をそろえるのも「量と毎日」です。</p>
+      <div class="ev">
+        <p>レイ・ブラッドベリは「<b>週に1本、短編を書け</b>。52本も続けて駄作ばかりは無理だ」と言いました。スティーヴン・キングは『書くことについて』で「<b>毎日読み、毎日書く</b>」ことを勧めています。上手さは、書いた量のあとからついてくる——という実践知です。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="no">04</span>やり方（迷ったらこれだけ）</h2>
+      <ol class="steps">
+        <li>アプリを開いて、<b>今日のひと筆</b>にひとこと。〜2分でOK。🔥が伸びる。</li>
+        <li>道すがら思いついた素材は、<b>種類タグ</b>を付けて放り込む。</li>
+        <li>週に一度、🔥をタップして<b>ふり返り</b>。溜まりを実感する。</li>
+        <li>溜めた「かけら」は<b>Obsidianへ送って</b>、母艦で種・作品に育てる。</li>
+      </ol>
+    </section>
+
+    <div class="creed">
+      質より、途切れさせないこと。
+      <small>完璧な1日はいらない。今日のひと筆が、明日のあなたを作る。</small>
+    </div>
+
+    <p class="note">※ 紹介した研究知見は一般的な傾向で、効果や期間には個人差があります。作家の言葉は科学的検証ではなく実践知として引用しています。数字は目安として受け取ってください。</p>
+
+    <a class="cta" href="./">今日のひと筆を書く →</a>
+  </div>
+</body>
+</html>
