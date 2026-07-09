@@ -171,6 +171,20 @@
   .guide-list li .ge { font-size: 16px; flex: none; }
   .guide-list li b { color: var(--ink); }
   .guide-list li span { color: var(--sub); }
+  /* ふり返り */
+  .rtop { display: flex; gap: 10px; margin-bottom: 14px; }
+  .rbig { flex: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 8px; text-align: center; font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .rbig span { display: block; font-size: 11px; color: var(--sub); font-weight: 400; margin-top: 3px; }
+  .wdrow { display: flex; justify-content: space-between; margin-bottom: 16px; padding: 0 2px; }
+  .wd { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .wdot { width: 13px; height: 13px; border-radius: 99px; background: var(--line); }
+  .wdot.on { background: var(--accent); }
+  .wd.today .wl { color: var(--accent); font-weight: 700; }
+  .wl { font-size: 10px; color: var(--sub); }
+  .rlist { margin-bottom: 6px; }
+  .rrow { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .rn { color: var(--accent); font-weight: 700; }
+  .muted { color: var(--sub); font-size: 13px; padding: 8px 0; }
 
   .toast {
     position: fixed; left: 50%; bottom: calc(var(--safe-b) + 90px); transform: translateX(-50%) translateY(10px);
@@ -237,7 +251,9 @@
   <!-- 続けかた / 種類ガイド -->
   <div class="sheet-bg" id="guideBg">
     <div class="sheet">
-      <h3>続けかた</h3>
+      <h3>ふり返り</h3>
+      <div id="reviewStats"></div>
+      <div class="guide-h" style="margin-top:18px">続けかた</div>
       <p>1日1つでも書けたら🔥が伸びます。「今日のひと筆」で基礎を鍛え、思いついた素材は種類を付けて溜める——それが一番の近道です。</p>
       <div class="guide-h">7つの種類（何を溜めるか）</div>
       <ul class="guide-list" id="guideTypes"></ul>
@@ -466,9 +482,33 @@ $("markSentBtn").addEventListener("click", markAllSent);
 function closeSheet(){ $("sheetBg").classList.remove("show"); }
 $("sheetBg").addEventListener("click", e => { if(e.target === $("sheetBg")) closeSheet(); });
 
+/* ===== ふり返り（直近7日）===== */
+const WD = ["日","月","火","水","木","金","土"];
+function last7(){ const out=[]; for(let i=6;i>=0;i--){ const x=new Date(); x.setDate(x.getDate()-i); out.push(iso(x)); } return out; }
+function renderReview(){
+  const days = last7(), set = new Set(days);
+  const wk = S.items.filter(x => set.has(x.created));
+  const byType = {}; wk.forEach(x => { const t = x.type||"自由"; byType[t] = (byType[t]||0)+1; });
+  const dayHas = new Set(S.items.map(x => x.created));
+  const dots = days.map(dt => {
+    const on = dayHas.has(dt), isToday = dt === todayStr();
+    return `<div class="wd ${isToday?"today":""}"><div class="wdot ${on?"on":""}"></div><div class="wl">${WD[new Date(dt+"T00:00").getDay()]}</div></div>`;
+  }).join("");
+  const bars = TYPES.filter(t => byType[t.v]).map(t =>
+    `<div class="rrow"><span>${t.e} ${t.v}</span><span class="rn">${byType[t.v]}</span></div>`).join("")
+    || `<div class="muted">まだこの7日間の記録はありません。今日のひと筆から。</div>`;
+  $("reviewStats").innerHTML = `
+    <div class="rtop">
+      <div class="rbig">🔥 ${streak()}<span>日連続</span></div>
+      <div class="rbig">${wk.length}<span>件 / 直近7日</span></div>
+    </div>
+    <div class="wdrow">${dots}</div>
+    <div class="rlist">${bars}</div>`;
+}
+
 /* ===== 続けかたガイド ===== */
 $("guideTypes").innerHTML = TYPES.map(t => `<li><span class="ge">${t.e}</span><span><b>${t.v}</b> — ${t.d}</span></li>`).join("");
-$("streakBtn").addEventListener("click", () => $("guideBg").classList.add("show"));
+$("streakBtn").addEventListener("click", () => { renderReview(); $("guideBg").classList.add("show"); });
 $("guideCloseBtn").addEventListener("click", () => $("guideBg").classList.remove("show"));
 $("guideBg").addEventListener("click", e => { if(e.target === $("guideBg")) $("guideBg").classList.remove("show"); });
 
